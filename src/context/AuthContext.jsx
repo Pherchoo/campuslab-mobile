@@ -74,17 +74,41 @@ export function AuthProvider({ children }) {
     setSession(data);
     setStatus("ready");
   };
+  const syncUser = useCallback(async () => {
+    const token = current.current;
+    if (!token) return null;
+    const { user } = await apiFetch("/api/auth/me", {
+      token,
+      onUnauthorized: () => (current.current === token ? logout() : undefined),
+    });
+    if (current.current === token)
+      setSession((previous) =>
+        previous?.token === token ? { ...previous, user } : previous,
+      );
+    return current.current === token ? user : null;
+  }, [logout]);
   const request = useCallback(
-    (path, options = {}) => {
+    async (path, options = {}) => {
       const token = current.current;
-      return apiFetch(path, {
-        ...options,
-        token,
-        onUnauthorized: () =>
-          current.current === token ? logout() : undefined,
-      });
+      try {
+        return await apiFetch(path, {
+          ...options,
+          token,
+          onUnauthorized: () =>
+            current.current === token ? logout() : undefined,
+        });
+      } catch (error) {
+        if (error.status === 403 && current.current === token) {
+          try {
+            await syncUser();
+          } catch {
+            /* Preserve the original permission error. */
+          }
+        }
+        throw error;
+      }
     },
-    [logout],
+    [logout, syncUser],
   );
   const register = (values) =>
     apiFetch("/api/auth/register", {
@@ -107,6 +131,7 @@ export function AuthProvider({ children }) {
         register,
         request,
         restore,
+        syncUser,
       }}
     >
       {children}

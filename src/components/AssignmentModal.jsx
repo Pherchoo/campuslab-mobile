@@ -11,6 +11,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
+import { useAuth } from "../context/AuthState";
+import { isAdmin } from "../utils/admin";
 import { useLabs } from "../context/LabsState";
 import { validateAssignment, validateRelease } from "../utils/domain";
 import { Button, C, Icon, Input, Notice, Txt, s } from "./ui";
@@ -18,6 +20,8 @@ export default function AssignmentModal({
   computer = null,
   assignment = null,
   onClose,
+  forced = false,
+  onSuccess = () => {},
 }) {
   const { assign, release, refresh } = useLabs(),
     insets = useSafeAreaInsets();
@@ -27,6 +31,7 @@ export default function AssignmentModal({
     [description, setDescription] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const { syncUser } = useAuth();
   const releasing = Boolean(assignment);
   async function handleSubmit() {
     if (busy) return;
@@ -40,9 +45,17 @@ export default function AssignmentModal({
     setBusy(true);
     setError("");
     try {
+      if (forced && !isAdmin(await syncUser()))
+        throw new Error(
+          "Acceso restringido. Esta acción requiere una cuenta ADMIN.",
+        );
       if (releasing) await release(assignment.assignmentId, fault, description);
       else await assign(computer.id, materia, hours.replace(",", "."));
       onClose();
+      if (forced) {
+        onSuccess();
+        return;
+      }
       router.navigate({
         pathname: "/mi-sesion",
         params: {
@@ -83,7 +96,11 @@ export default function AssignmentModal({
               accessibilityRole="header"
               style={[s.subtitle, { fontSize: 18, flex: 1 }]}
             >
-              {releasing ? "Liberar equipo" : "Asignar estación"}
+              {forced
+                ? "Liberar equipo de un usuario"
+                : releasing
+                  ? "Liberar equipo"
+                  : "Asignar estación"}
             </Txt>
             <Pressable
               accessibilityRole="button"
@@ -111,6 +128,12 @@ export default function AssignmentModal({
               </View>
             </View>
             <Notice message={error} />
+            {forced && (
+              <Txt style={[s.muted, { marginBottom: 20 }]}>
+                Finalizarás la sesión de {assignment.usuario} en {assignment.pc}
+                . Confirma que el equipo ya no está en uso.
+              </Txt>
+            )}
             {releasing ? (
               <>
                 <Txt style={[s.muted, { marginBottom: 20 }]}>

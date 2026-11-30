@@ -99,6 +99,7 @@ export function LabsProvider({ children }) {
     <Context.Provider
       value={{
         computers,
+        assignments,
         labs,
         loading,
         refreshing,
