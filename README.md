@@ -2,11 +2,15 @@
 
 Proyecto C · equipo-c2 · IDGS, Universidad Tecnológica El Retoño.
 
-## Avance del 25 de noviembre de 2026
+## Avance del 30 de noviembre de 2026
 
 Módulo Auth y vistas de usuario: Login, Registro con matrícula, laboratorio y disponibilidad de PCs (C1), asignación por materia y horas (C2), sesión propia y liberación con reporte de falla opcional (C3). Las pantallas siguen el diseño CampusLab aprobado. Los datos se obtienen de la API del docente.
 
-El panel administrativo C4 corresponde al siguiente hito (26 al 30 de noviembre). Una cuenta ADMIN puede iniciar sesión en este avance y utilizar su sesión propia; aún no se incluyen altas de equipos, liberación de otros usuarios ni cambios de roles.
+El panel administrativo C4 ya está implementado: registro de computadoras y periféricos, monitor de asignaciones activas con liberación forzada, y gestión de usuarios y roles. Se conservan las vistas de alumno C1, C2 y C3. El menú muestra las secciones administrativas solo a ADMIN y las rutas muestran acceso restringido a USER.
+
+El monitor se actualiza automáticamente cada 30 segundos y permite actualización manual. Antes de una acción administrativa se revalida la cuenta con `/api/auth/me`; un 403 también sincroniza sus permisos. El administrador no puede modificar su propio rol. Las operaciones muestran validación, carga, errores del servidor y confirmación antes de liberar equipos o guardar cambios de rol.
+
+Rutas administrativas: `/admin/computadoras`, `/admin/perifericos`, `/admin/asignaciones` y `/admin/usuarios`.
 
 ## API y seguridad
 
@@ -31,7 +35,7 @@ Las pruebas contra la API generan registros reales de asignación. Usar una PC d
 
 `src/components`, `src/context`, `src/services`, `src/config` y `src/utils` separan presentación, estado y HTTP. Se usan formularios controlados, indicadores de carga, validación y bloqueo de doble envío.
 
-Rama de este avance: `feature/auth-usuario`, basada en `develop`. Integración mediante Pull Request hacia `develop`; `main` se reserva para la versión final. Ver `docs/GITFLOW.md`.
+Rama de este avance: `feature/admin-roles`, que conserva el módulo Auth del avance anterior. Integración mediante Pull Request hacia `develop`; `main` se reserva para la versión final. Ver `docs/GITFLOW.md`.
 
 ## Ejecutar en Windows y Expo Go
 
@@ -55,4 +59,13 @@ La exportación verifica el bundle Android, pero no genera un APK. La instalaci�
 
 ## Entrega final posterior
 
-El PDF pide compilar el APK localmente: `npx expo prebuild --platform android` y Gradle `assembleRelease`, con JDK/Android SDK configurados. Esa compilación y el panel ADMIN corresponden a los siguientes hitos. No se ha generado un APK en este avance.
+El PDF pide compilar el APK localmente: `npx expo prebuild --platform android` y Gradle `assembleRelease`, con JDK/Android SDK configurados. Esa compilación corresponde a la entrega final. No se ha generado un APK en este avance.
+
+## Verificación del panel ADMIN
+
+- `npm test`: 17 pruebas por repositorio; cubren validación, payloads, permisos, autorrestricción de rol y manejo HTTP 401/403/409.
+- Pruebas contra la API: USER bloqueado para consultar usuarios, registrar equipos y cambiar roles; JWT inválido devuelve 401; cambio de rol aplicado y token anterior sin permisos tras bajar a USER.
+- Las interfaces Web y Expo para navegador bloquean rutas ADMIN para USER. Se probaron las liberaciones forzadas con sesiones temporales de una cuenta de validación y el retorno al Login ante una sesión inválida.
+- No se añadieron computadoras ni periféricos de prueba a la API. Los formularios se probaron con validaciones y conflictos reales de inventario/serie duplicados. La cuenta temporal y sus sesiones se restauraron al terminar.
+
+La validación móvil visual y funcional se realizó en Expo para navegador y se exportó el bundle Android. Falta comprobar la app en un dispositivo físico con Expo Go. La exportación no genera un APK.

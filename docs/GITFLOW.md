@@ -8,3 +8,6 @@
 Los cambios futuros se hacen en ramas feature/* o fix/* y se revisan mediante Pull Requests hacia develop. La entrega estable se integra después a main. No se deben subir archivos .env reales, node_modules ni compilaciones.
 
 Los commits iniciales reflejan únicamente el trabajo realizado; no se atribuyen aportaciones a otros integrantes.
+
+- feature/auth-usuario: avance de autenticación y vistas del usuario.
+- feature/admin-roles: panel ADMIN C4, permisos y evidencias de seguridad.
