@@ -44,3 +44,14 @@ yarn-error.*
 .env
 .env.*
 !.env.example
+
+# Exportacion local de verificacion
+dist-check/
+
+# Vista previa web de verificación (contiene configuración local)
+dist-web-check/
+
+# Firma privada y compilaciones locales
+.signing/
+artifacts/
+*.keystore
