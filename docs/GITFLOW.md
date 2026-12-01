@@ -11,3 +11,6 @@ Los commits iniciales reflejan únicamente el trabajo realizado; no se atribuyen
 
 - feature/auth-usuario: avance de autenticación y vistas del usuario.
 - feature/admin-roles: panel ADMIN C4, permisos y evidencias de seguridad.
+
+- feature/entrega-final: configuración productiva, compilación local y documentación de entrega.
+- Integración final: feature/entrega-final → develop → main mediante Pull Requests y commits de merge.

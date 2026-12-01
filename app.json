@@ -1,27 +1,33 @@
 {
   "expo": {
-    "name": "CampusLab Mobile",
+    "name": "CampusLab",
     "slug": "campuslab-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/campuslab-icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+        "backgroundColor": "#6D8196",
+        "foregroundImage": "./assets/campuslab-foreground.png",
+        "monochromeImage": "./assets/campuslab-foreground.png"
+      },
+      "package": "mx.edu.utr.campuslab.c2",
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png",
       "bundler": "metro"
     },
-    "plugins": ["expo-router", "expo-secure-store", "expo-font"],
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      "./plugins/withLocalReleaseSigning"
+    ],
     "scheme": "campuslab"
   }
 }

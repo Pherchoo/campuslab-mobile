@@ -2,7 +2,7 @@
 
 Proyecto C · equipo-c2 · IDGS, Universidad Tecnológica El Retoño.
 
-## Avance del 30 de noviembre de 2026
+## Entrega final del 2 de diciembre de 2026
 
 Módulo Auth y vistas de usuario: Login, Registro con matrícula, laboratorio y disponibilidad de PCs (C1), asignación por materia y horas (C2), sesión propia y liberación con reporte de falla opcional (C3). Las pantallas siguen el diseño CampusLab aprobado. Los datos se obtienen de la API del docente.
 
@@ -35,7 +35,7 @@ Las pruebas contra la API generan registros reales de asignación. Usar una PC d
 
 `src/components`, `src/context`, `src/services`, `src/config` y `src/utils` separan presentación, estado y HTTP. Se usan formularios controlados, indicadores de carga, validación y bloqueo de doble envío.
 
-Rama de este avance: `feature/admin-roles`, que conserva el módulo Auth del avance anterior. Integración mediante Pull Request hacia `develop`; `main` se reserva para la versión final. Ver `docs/GITFLOW.md`.
+La entrega final se prepara en `feature/entrega-final`, se integra mediante Pull Request a `develop` y se publica en `main`. Se conserva el historial de Auth y del panel ADMIN. Ver `docs/GITFLOW.md`.
 
 ## Ejecutar en Windows y Expo Go
 
@@ -55,11 +55,22 @@ npm run lint
 npx expo export --platform android --output-dir dist-check
 ```
 
-La exportación verifica el bundle Android, pero no genera un APK. La instalación y prueba en un dispositivo físico se realizan con Expo Go. Para revisar visualmente desde computadora puede usarse `npm run web`; esa vista previa no sustituye la prueba nativa.
+## APK Android compilado localmente
 
-## Entrega final posterior
+Requisitos: Node 24, Android Studio con Android SDK y un JDK compatible. Configurar el `.env` del equipo y ejecutar:
 
-El PDF pide compilar el APK localmente: `npx expo prebuild --platform android` y Gradle `assembleRelease`, con JDK/Android SDK configurados. Esa compilación corresponde a la entrega final. No se ha generado un APK en este avance.
+```powershell
+npm ci
+npm run build:apk
+```
+
+El script ejecuta `npx expo prebuild --platform android --no-install` y `gradlew.bat assembleRelease`. Genera `artifacts/CampusLab-1.0.0.apk`, firmado para instalarse sin Metro ni Expo Go. No utiliza EAS. El paquete es `mx.edu.utr.campuslab.c2`, versión 1.0.0 (1), para Android 7.0 o posterior. Incluye ARM de 32 y 64 bits, y x86_64.
+
+En Windows, si el proyecto tiene una ruta larga o espacios, el script copia el fuente a una carpeta corta dentro de `%USERPROFILE%/clb/`, instala allí las dependencias y devuelve el APK a `artifacts/`. No mueve ni borra el proyecto original. Conserva la carpeta temporal para consultar el diagnóstico de compilación.
+
+El plugin `plugins/withLocalReleaseSigning.js` configura la firma al regenerar Android. No se edita `android/` a mano. Las credenciales de firma permanecen en `.signing/`, ignorada por Git; conservar un respaldo privado de esa carpeta para poder actualizar la misma aplicación. No subirla a Classroom ni GitHub. Las variables de firma se pasan a Gradle solo en el proceso de compilación.
+
+Para instalar desde Windows con un dispositivo o emulador conectado: `adb install -r artifacts/CampusLab-1.0.0.apk`. También puede transferirse el APK al celular y abrirlo autorizando la instalación desde esa fuente. La app necesita Internet para conectarse con la API del docente.
 
 ## Verificación del panel ADMIN
 
