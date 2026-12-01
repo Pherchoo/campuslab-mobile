@@ -101,7 +101,12 @@ try {
   if (-not (Test-Path -LiteralPath $apk)) { throw 'Gradle no generó app-release.apk.' }
   $destination = Join-Path $artifactDirectory 'CampusLab-1.0.0.apk'
   Copy-Item -LiteralPath $apk -Destination $destination -Force
-  Get-FileHash -LiteralPath $destination -Algorithm SHA256 | Format-List
+  $apkStream = [IO.File]::OpenRead($destination)
+  $hasher = [Security.Cryptography.SHA256]::Create()
+  try {
+    $checksum = [BitConverter]::ToString($hasher.ComputeHash($apkStream)).Replace('-','').ToLowerInvariant()
+    Write-Output "SHA256: $checksum"
+  } finally { $apkStream.Dispose(); $hasher.Dispose() }
   Write-Output "APK listo: $destination"
 } finally {
   Pop-Location
