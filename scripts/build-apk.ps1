@@ -12,8 +12,11 @@ $artifactDirectory = Join-Path $projectRoot 'artifacts'
 # CMake/Ninja de Android tienen limites de ruta en Windows. Se copia solamente
 # el proyecto fuente; la firma permanece en el proyecto original y no se borra nada.
 if (-not $BuildInPlace -and ($projectRoot.Length -gt 45 -or $projectRoot.Contains(' '))) {
-  $stageRoot = Join-Path $env:USERPROFILE ('clb/' + [Guid]::NewGuid().ToString('N').Substring(0,8))
-  New-Item -ItemType Directory -Path $stageRoot -Force | Out-Null
+  $stageBase = Join-Path ([IO.Path]::GetPathRoot($projectRoot)) 'clb'
+  New-Item -ItemType Directory -Path $stageBase -Force | Out-Null
+  do { $stageRoot = Join-Path $stageBase ([Guid]::NewGuid().ToString('N').Substring(0,4)) }
+  while (Test-Path -LiteralPath $stageRoot)
+  New-Item -ItemType Directory -Path $stageRoot | Out-Null
   $excluded = @('.git','node_modules','android','ios','.expo','.gradle','.kotlin','artifacts','.signing','dist','dist-check','dist-web-check','web-build')
   Get-ChildItem -LiteralPath $projectRoot -Force | Where-Object { $_.Name -notin $excluded } | ForEach-Object {
     Copy-Item -LiteralPath $_.FullName -Destination $stageRoot -Recurse -Force

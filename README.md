@@ -66,9 +66,9 @@ npm run build:apk
 
 El script ejecuta `npx expo prebuild --platform android --no-install` y `gradlew.bat assembleRelease`. Genera `artifacts/CampusLab-1.0.0.apk`, firmado para instalarse sin Metro ni Expo Go. No utiliza EAS. El paquete es `mx.edu.utr.campuslab.c2`, versión 1.0.0 (1), para Android 7.0 o posterior. Incluye ARM de 32 y 64 bits, y x86_64.
 
-En Windows, si el proyecto tiene una ruta larga o espacios, el script copia el fuente a una carpeta corta dentro de `%USERPROFILE%/clb/`, instala allí las dependencias y devuelve el APK a `artifacts/`. No mueve ni borra el proyecto original. Conserva la carpeta temporal para consultar el diagnóstico de compilación.
+En Windows, si el proyecto tiene una ruta larga o espacios, el script copia el fuente a una carpeta corta dentro de `C:/clb/` (en la misma unidad del proyecto), instala allí las dependencias y devuelve el APK a `artifacts/`. No mueve ni borra el proyecto original. Conserva la carpeta temporal para consultar el diagnóstico de compilación.
 
-El plugin `plugins/withLocalReleaseSigning.js` configura la firma al regenerar Android. No se edita `android/` a mano. Las credenciales de firma permanecen en `.signing/`, ignorada por Git; conservar un respaldo privado de esa carpeta para poder actualizar la misma aplicación. No subirla a Classroom ni GitHub. Las variables de firma se pasan a Gradle solo en el proceso de compilación.
+El plugin `plugins/withLocalReleaseSigning.js` configura la firma al regenerar Android. No se edita `android/` a mano. El mismo plugin limita las rutas de objetos CMake a 250 caracteres para evitar el límite de Ninja en Windows; [CMake documenta el mecanismo de acortamiento](https://cmake.org/cmake/help/latest/variable/CMAKE_OBJECT_PATH_MAX.html). Las credenciales de firma permanecen en `.signing/`, ignorada por Git; conservar un respaldo privado de esa carpeta para poder actualizar la misma aplicación. No subirla a Classroom ni GitHub. Las variables de firma se pasan a Gradle solo en el proceso de compilación.
 
 Para instalar desde Windows con un dispositivo o emulador conectado: `adb install -r artifacts/CampusLab-1.0.0.apk`. También puede transferirse el APK al celular y abrirlo autorizando la instalación desde esa fuente. La app necesita Internet para conectarse con la API del docente.
 

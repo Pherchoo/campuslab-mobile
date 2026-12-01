@@ -1,7 +1,14 @@
-const { withAppBuildGradle } = require('expo/config-plugins');
+const { withAppBuildGradle, withGradleProperties } = require('expo/config-plugins');
 
 // La personalización vive aquí: android/ se regenera con Expo Prebuild.
 module.exports = function withLocalReleaseSigning(config) {
+  config = withGradleProperties(config, (mod) => {
+    const key = 'expo.android.cmakeObjectPathMax';
+    const property = mod.modResults.find((item) => item.type === 'property' && item.key === key);
+    if (property) property.value = '250';
+    else mod.modResults.push({ type: 'property', key, value: '250' });
+    return mod;
+  });
   return withAppBuildGradle(config, (mod) => {
     if (mod.modResults.language !== 'groovy') {
       throw new Error('La firma local requiere el build.gradle Groovy de Expo.');
