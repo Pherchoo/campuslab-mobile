@@ -3,6 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, usePathname } from "expo-router";
 import { useAuth } from "../context/AuthState";
+import { isAdmin } from "../utils/admin";
 import { initials } from "../utils/domain";
 import { Button, C, Icon, Txt, s } from "./ui";
 export default function Workspace({ children }) {
@@ -90,6 +91,31 @@ export default function Workspace({ children }) {
                   <Txt style={w.navText}>{title}</Txt>
                 </Pressable>
               ))}
+              {isAdmin(session.user) && (
+                <>
+                  <Txt style={[w.section, { marginTop: 26 }]}>
+                    ADMINISTRACIÓN
+                  </Txt>
+                  {[
+                    ["/admin/computadoras", "monitor", "Computadoras"],
+                    ["/admin/perifericos", "box", "Equipo periférico"],
+                    ["/admin/asignaciones", "activity", "Asignaciones"],
+                    ["/admin/usuarios", "users", "Usuarios"],
+                  ].map(([route, icon, title]) => (
+                    <Pressable
+                      key={route}
+                      accessibilityRole="link"
+                      accessibilityLabel={title}
+                      accessibilityState={{ selected: path === route }}
+                      onPress={() => go(route)}
+                      style={[w.nav, path === route && w.selected]}
+                    >
+                      <Icon name={icon} color="white" size={20} />
+                      <Txt style={w.navText}>{title}</Txt>
+                    </Pressable>
+                  ))}
+                </>
+              )}
               <View style={w.footer}>
                 <Pressable
                   accessibilityRole="button"
